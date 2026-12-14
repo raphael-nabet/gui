@@ -43,4 +43,4 @@ INSTALL(TARGETS RemoveAsker EXPORT ${PROJECT_NAME}TargetGroup DESTINATION ${SALO
 SET(extension_remover_GUI_PY
 extension_remover_GUI.py
 )
-SALOME_INSTALL_SCRIPTS("${extension_remover_GUI_PY}" ${SALOME_GUI_INSTALL_PYTHON}/salome/kernel)
+SALOME_INSTALL_SCRIPTS("${extension_remover_GUI_PY}" ${SALOME_INSTALL_PYTHON}/salome/kernel)
