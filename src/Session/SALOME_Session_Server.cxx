@@ -525,6 +525,8 @@ int AbstractGUIAppMain(int argc, char **argv)
 #ifdef __APPLE__
   // Fix the geometry / clickable area of the native macOS widgets
   Style_MacProxy::install();
+  if (qgetenv( "SALOME_MACOS_NATIVE_MENUBAR" ).isEmpty())
+      QCoreApplication::setAttribute( Qt::AA_DontUseNativeMenuBar );
 #endif // __APPLE__
 
 #ifdef WIN32
