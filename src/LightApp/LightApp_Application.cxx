@@ -908,6 +908,8 @@ void LightApp_Application::addExtensionsActions(LightApp_ModuleAction* moduleAct
       extensionQuery, (char*)"ext_by_name", (char*)"s", extRootDir);
   if (!installedExtensions)
   {
+    // Print and clear the pending Python exception, so it does not leak into later Python calls
+    PyErr_Print();
     return;
   }
 
