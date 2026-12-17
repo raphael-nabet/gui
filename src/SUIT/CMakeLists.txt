@@ -34,6 +34,11 @@ ADD_DEFINITIONS(${QT_DEFINITIONS})
 # libraries to link to
 SET(_link_LIBRARIES ${PLATFORM_LIBS} ${QT_LIBRARIES} qtx ObjBrowser)
 
+IF(APPLE)
+  INCLUDE_DIRECTORIES(${PROJECT_SOURCE_DIR}/src/MacOSTools)
+  LIST(APPEND _link_LIBRARIES MacOSTools)
+ENDIF()
+
 # --- headers ---
 
 # header files / to be processed by moc

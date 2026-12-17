@@ -116,6 +116,9 @@ private slots:
 
 protected:
     // EVENTS
+#ifdef __APPLE__
+  virtual bool          event( QEvent* );
+#endif
   virtual void          paintEvent( QPaintEvent* );
   virtual void          resizeEvent( QResizeEvent* );
 

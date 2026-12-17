@@ -26,6 +26,10 @@
 #include "OCCViewer_ViewWindow.h"
 #include "OCCViewer_ViewPort3d.h"
 
+#ifdef __APPLE__
+#include <MacOSTools.h>
+#endif
+
 #include <QMouseEvent>
 #include <QKeyEvent>
 
@@ -106,6 +110,11 @@ bool OCCViewer_ViewportInputFilter::eventFilter( QObject* theObject, QEvent* the
   {
     return false;
   }
+
+#ifdef __APPLE__
+  MacOSTools::ScaledEvent aScaledEvent;
+  theEvent = aScaledEvent.scale( theEvent, aViewPort );
+#endif
 
   switch ( theEvent->type() )
   {

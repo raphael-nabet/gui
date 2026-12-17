@@ -42,6 +42,10 @@
 #include "OCCViewer_Utilities.h"
 #include "ViewerTools_ScreenScaling.h"
 
+#ifdef __APPLE__
+#include <MacOSTools.h>
+#endif
+
 #include <SUIT_Desktop.h>
 #include <SUIT_Session.h>
 #include <SUIT_ViewManager.h>
@@ -373,9 +377,16 @@ OCCViewer_ViewWindow::getButtonState( QMouseEvent* theEvent, int theInteractionS
 */
 bool OCCViewer_ViewWindow::eventFilter( QObject* watched, QEvent* e )
 {
+#ifdef __APPLE__
+  MacOSTools::ScaledEvent aScaledEvent;
+#endif
   if ( watched == myViewPort ) {
+#ifdef __APPLE__
+    e = aScaledEvent.scale( e, myViewPort );
+#else
     // Makes a copy event with updated coordinates if we need so
     e = ViewerTools_ScreenScaling::getDpiAwareEvent(e);
+#endif
 
     int aType = e->type();
     switch(aType) {
@@ -415,6 +426,9 @@ bool OCCViewer_ViewWindow::eventFilter( QObject* watched, QEvent* e )
           double delta = (double)( aEvent->delta() ) / ( 15 * 8 );
           int x  = aEvent->x();
           int y  = aEvent->y();
+#ifdef __APPLE__
+          delta *= myViewPort->devicePixelRatioF();
+#endif
           int x1 = (int)( aEvent->x() + width()*delta/100 );
           int y1 = (int)( aEvent->y() + height()*delta/100 );
           myViewPort->zoom( x, y, x1, y1 );
@@ -1085,7 +1099,11 @@ void OCCViewer_ViewWindow::vpMouseReleaseEvent(QMouseEvent* theEvent)
       if(theEvent->button() == Qt::RightButton && prevState == -1)
       {
         // We need to pass unscaled coordinates to get a menu painted in a right place.
+#ifdef __APPLE__
+        const double pixelRatio = myViewPort->devicePixelRatioF();
+#else
         const double pixelRatio = ViewerTools_ScreenScaling::getPR();
+#endif
         QContextMenuEvent aEvent( QContextMenuEvent::Mouse,
                                   theEvent->pos() / pixelRatio, theEvent->globalPos() / pixelRatio );
         emit contextMenuRequested( &aEvent );
@@ -3162,7 +3180,11 @@ void OCCViewer_ViewWindow::onSketchingFinished()
 
     // Sketcher uses unscaled coordinates to draw a rubber band,
     // then we need to scale them here for proper selection.
+#ifdef __APPLE__
+    const double pixelRatio = myViewPort->devicePixelRatioF();
+#else
     const double pixelRatio = ViewerTools_ScreenScaling::getPR();
+#endif
 
     switch( mypSketcher->type() )
     {
@@ -3829,7 +3851,12 @@ void OCCViewer_ViewWindow::projAndPanToGravity(V3d_TypeOfOrientation CamOri)
   if( USE_XY )
   {
     const double EPS = 1E-6;
+#ifdef __APPLE__
+    int xp = qRound( myViewPort->width() * myViewPort->devicePixelRatioF() / 2. );
+    int yp = qRound( myViewPort->height() * myViewPort->devicePixelRatioF() / 2. );
+#else
     int xp = myViewPort->width()/2, yp = myViewPort->height()/2;
+#endif
     aView3d->Convert( xp, yp, X, Y, Z );
 
     gp_Dir d = aView3d->Camera()->Direction();

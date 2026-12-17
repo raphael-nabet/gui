@@ -28,6 +28,10 @@
 #include <QtxActionMenuMgr.h>
 #include <QtxActionToolMgr.h>
 
+#ifdef __APPLE__
+#include <MacOSTools.h>
+#endif
+
 #include <QPointer>
 #include <QCloseEvent>
 #include <QApplication>
@@ -59,6 +63,10 @@ SUIT_Desktop::SUIT_Desktop()
   myMenuMgr = new QtxActionMenuMgr( this );
   myToolMgr = new QtxActionToolMgr( this );
   myLogoMgr = new QtxLogoMgr( menuBar() );
+
+#ifdef __APPLE__
+  MacOSTools::installChildWindowsFilter();
+#endif
 }
 
 /*!

@@ -52,6 +52,11 @@ SET(_link_LIBRARIES
   CASCatch qtx suit ViewerTools ViewerData OpenGLUtils
 )
 
+IF(APPLE)
+  INCLUDE_DIRECTORIES(${PROJECT_SOURCE_DIR}/src/MacOSTools)
+  LIST(APPEND _link_LIBRARIES MacOSTools)
+ENDIF()
+
 # --- headers ---
 
 # header files / to be processed by moc

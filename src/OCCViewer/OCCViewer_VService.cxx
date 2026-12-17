@@ -32,6 +32,8 @@
 #include <WNT_Window.hxx>
 #elif defined(__APPLE__)
 #include <Cocoa_Window.hxx>
+#include "OCCViewer_CocoaWindow.h"
+#include <QWidget>
 #else
 #include <Xw_Window.hxx>
 #endif
@@ -53,7 +55,7 @@ Handle(Aspect_Window) OCCViewer_VService::CreateWindow( const Handle(V3d_View)& 
 #if defined(WIN32)
   Handle(WNT_Window) viewWindow = new WNT_Window( aWindowHandle );
 #elif defined(__APPLE__)
-  Handle(Cocoa_Window) viewWindow = new Cocoa_Window( (NSView*)winId );
+  Handle(Cocoa_Window) viewWindow = new OCCViewer_CocoaWindow( (NSView*)winId, QWidget::find( winId ) );
 #else
   Handle(Aspect_DisplayConnection) aDispConnection = view->Viewer()->Driver()->GetDisplayConnection();
   Handle(Xw_Window) viewWindow = new Xw_Window( aDispConnection, aWindowHandle );

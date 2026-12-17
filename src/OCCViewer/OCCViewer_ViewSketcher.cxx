@@ -22,6 +22,10 @@
 #include "OCCViewer_ViewPort3d.h"
 #include "ViewerTools_ScreenScaling.h"
 
+#ifdef __APPLE__
+#include <MacOSTools.h>
+#endif
+
 #include "QtxRubberBand.h"
 
 #include <QApplication>
@@ -124,11 +128,17 @@ bool OCCViewer_ViewSketcher::eventFilter( QObject* o, QEvent* e )
   OCCViewer_ViewPort3d* avp = mypViewWindow->getViewPort();
 
   // We need to downscale only non-system events here
+#ifdef __APPLE__
+  MacOSTools::ScaledEvent aScaledEvent;
+  if (!e->spontaneous())
+    e = aScaledEvent.scale(e, avp, false);
+#else
   if (!e->spontaneous())
   {
     // Make a copy event with updated coordinates
     e = ViewerTools_ScreenScaling::getDpiAwareEvent(e, false);
   }
+#endif
 
   QMouseEvent* me = (QMouseEvent*)e;
   SketchState state = EnTrain;

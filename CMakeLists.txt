@@ -398,6 +398,9 @@ SET(_${PROJECT_NAME}_exposed_targets
     ImageComposer
     SalomeApprc_utils
 )
+IF(APPLE)
+  LIST(APPEND _${PROJECT_NAME}_exposed_targets MacOSTools)
+ENDIF()
 
 IF(SALOME_USE_OCCVIEWER OR SALOME_USE_VTKVIEWER OR SALOME_USE_GLVIEWER AND NOT SUIT)
   LIST(APPEND _${PROJECT_NAME}_exposed_targets

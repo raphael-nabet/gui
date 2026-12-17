@@ -694,6 +694,18 @@ void OCCViewer_ViewPort3d::resizeEvent( QResizeEvent* e )
   emit vpResizeEvent( e );
 }
 
+#ifdef __APPLE__
+/*!
+  Resizes the OCCT window when the pixel ratio changes (Retina <-> non-Retina screen)
+*/
+bool OCCViewer_ViewPort3d::event( QEvent* e )
+{
+  if ( e->type() == QEvent::ScreenChangeInternal )
+    QTimer::singleShot( 0, this, SLOT( repaintViewAfterMove() ) );
+  return OCCViewer_ViewPort::event( e );
+}
+#endif
+
 /*!
   Moved the viewport
 */
@@ -752,7 +764,11 @@ void OCCViewer_ViewPort3d::rotateXY( double degrees )
   if (myIsRotating)
     stopRotation();
 
+#ifdef __APPLE__
+  int x = qRound( width() * devicePixelRatioF() / 2. ), y = qRound( height() * devicePixelRatioF() / 2. );
+#else
   int x = width()/2, y = height()/2;
+#endif
   double X, Y, Z;
   activeView()->Convert( x, y, X, Y, Z );
   activeView()->Rotate( 0, 0, degrees * M_PI / 180., X, Y, Z );
