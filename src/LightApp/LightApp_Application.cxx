@@ -1288,9 +1288,9 @@ void LightApp_Application::onExtRemoving(const QString& title)
 
   // Import Python module that manages SALOME extensions.
   PyLockWrapper lck; // acquire GIL
-  PyObjWrapper extensionRemover = PyImport_ImportModule((char*)"SalomeOnDemandTK.extension_remover");
+  PyObjWrapper extensionRemover = PyImport_ImportModule((char*)"salome.kernel.extension_remover_GUI");
   PyObjWrapper removedModules = PyObject_CallMethod(
-      extensionRemover, (char*)"remove_salomex", (char*)"ss", extRootDir, extName.c_str());
+      extensionRemover, (char*)"remove_salomex_withgui", (char*)"ss", extRootDir, extName.c_str());
   if (!removedModules || removedModules == Py_None)
   {
     SUIT_MessageBox::warning(desktop(), tr("WRN_WARNING"), tr("WRN_FAILED_REMOVE_EXTENSION").arg(title));
@@ -1306,10 +1306,15 @@ void LightApp_Application::onExtRemoving(const QString& title)
 
   // Module's content was already removed on python remove_salomex call,
   // then all we do next - just remove UI items.
-  // Get the current module's name
-  const QString moduleInnerName(PyUnicode_AsUTF8(removedModules));
+  for (Py_ssize_t pos = 0; pos < PyList_Size(removedModules); ++pos)
+  {
+    // Get the current module's name
+    auto moduleNameItem = PyList_GetItem(removedModules, pos);
+    const QString moduleInnerName(PyUnicode_AsUTF8(moduleNameItem));
 
-  removeUserModule(moduleInnerName, moduleAction);
+    removeUserModule(moduleInnerName, moduleAction);
+  }
+
 
   // Remove an ext from UI
   if (moduleAction)
